@@ -1,0 +1,19 @@
+# Snooker Eye - Dataset Configuration
+# Use primary dataset directly (already split by Roboflow)
+
+path: /home/sherry/Documents/UCP/Sem 6/CV/Project/data/raw/snooker_ball_detection
+train: train/images
+val: valid/images
+test: test/images
+
+# Classes
+nc: 8
+names:
+  - ball-black
+  - ball-blue
+  - ball-brown
+  - ball-green
+  - ball-pink
+  - ball-red
+  - ball-white
+  - ball-yellow

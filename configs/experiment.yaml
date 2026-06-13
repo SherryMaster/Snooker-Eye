@@ -1,0 +1,189 @@
+# Snooker Eye - Experiment Configuration
+# Phase 1: Benchmarking, Metrics, and Research Gap Analysis
+
+# Project metadata
+project:
+  name: "Snooker Eye"
+  version: "1.0.0"
+  description: "Real-time snooker gameplay tracking and statistics"
+
+# Dataset configuration
+dataset:
+  # Primary dataset
+  primary:
+    name: "Snooker Ball Detection"
+    source: "roboflow"
+    workspace: "snooker-acvs8"
+    project: "snooker-ball-detection-rnhxo"
+    version: 1
+    license: "CC BY 4.0"
+    images: 2416
+
+  # Supplementary dataset
+  supplementary:
+    name: "Snooker"
+    source: "roboflow"
+    workspace: "snooker-znuzc"
+    project: "snooker-zmtks"
+    version: 3
+    license: "CC BY 4.0"
+    images: 922
+
+  # Table detection dataset
+  table_detection:
+    name: "Snooker Vision"
+    source: "roboflow"
+    workspace: "morganlewis"
+    project: "snooker-vision-tjn0z"
+    version: 1
+    license: "MIT"
+
+  # Merged dataset config
+  merged:
+    train_ratio: 0.7
+    val_ratio: 0.15
+    test_ratio: 0.15
+    random_seed: 42
+
+  # Classes
+  classes:
+    - "ball-black"
+    - "ball-blue"
+    - "ball-brown"
+    - "ball-green"
+    - "ball-pink"
+    - "ball-red"
+    - "ball-white"
+    - "ball-yellow"
+
+# Model configuration
+models:
+  # Simple baseline
+  color_based:
+    min_ball_area: 100
+    max_ball_area: 10000
+    morph_kernel_size: 5
+
+  # YOLOv8 configurations
+  yolo:
+    # Small model (fast)
+    yolov8n:
+      model: "yolov8n.pt"
+      imgsz: 640
+      conf_threshold: 0.5
+
+    # Medium model (balanced)
+    yolov8s:
+      model: "yolov8s.pt"
+      imgsz: 640
+      conf_threshold: 0.5
+
+    # Training config
+    training:
+      epochs: 100
+      batch_size: 16
+      lr0: 0.01
+      lrf: 0.01
+      momentum: 0.937
+      weight_decay: 0.0005
+      warmup_epochs: 3
+      seed: 42
+
+# Tracker configuration
+trackers:
+  # Deep SORT
+  deepsort:
+    max_age: 30
+    n_init: 3
+    max_iou_distance: 0.7
+    max_cosine_distance: 0.2
+    nn_budget: 100
+
+  # ByteTrack
+  bytetrack:
+    track_thresh: 0.5
+    match_thresh: 0.8
+    track_buffer: 30
+    frame_rate: 30
+
+# Evaluation metrics
+metrics:
+  detection:
+    - "mAP50"
+    - "mAP50_95"
+    - "precision"
+    - "recall"
+    - "f1"
+    - "class_ap"
+
+  tracking:
+    - "MOTA"
+    - "IDF1"
+    - "HOTA"
+    - "id_switches"
+    - "fragmentation"
+
+  game_stats:
+    - "turn_detection_accuracy"
+    - "ball_position_rmse"
+    - "move_sequence_accuracy"
+
+# Hardware configuration
+hardware:
+  gpu: "NVIDIA RTX 3060 (12GB VRAM)"
+  cpu: "AMD Ryzen 5 5600X"
+  ram: "16GB DDR4"
+  storage: "512GB NVMe SSD"
+
+# Software configuration
+software:
+  python: "3.10.12"
+  pytorch: "2.1.0"
+  ultralytics: "8.0.196"
+  opencv: "4.8.1"
+  cuda: "12.1"
+
+# Experiment settings
+experiments:
+  # Fixed random seed for reproducibility
+  random_seed: 42
+
+  # Output directories
+  output:
+    models: "runs/detect"
+    results: "results"
+    plots: "results/plots"
+
+  # Logging
+  logging:
+    tensorboard: true
+    wandb: false
+
+# Baseline comparison
+baselines:
+  simple:
+    name: "Color-based + Centroid Tracker"
+    expected_mAP: 0.75
+    expected_fps: 60
+
+  standard:
+    name: "YOLOv8n + Deep SORT"
+    expected_mAP: 0.93
+    expected_fps: 35
+
+  advanced:
+    name: "YOLOv8s + ByteTrack + LSTM"
+    expected_mAP: 0.96
+    expected_fps: 25
+
+# Research gap
+research_gap:
+  statement: >
+    Existing snooker ball detection methods achieve high single-frame accuracy (>95% mAP)
+    but fail to maintain consistent ball identities across frames in multi-object tracking
+    scenarios, particularly when red balls are clustered (MOTA drops to 45% in cluster regions).
+    Furthermore, no public dataset provides temporal track ID annotations for snooker.
+  proposed_solution:
+    - Generate synthetic training data with ground truth track IDs using pooltool
+    - Implement cluster-aware association mechanism for red ball tracking
+    - Create first public snooker tracking benchmark

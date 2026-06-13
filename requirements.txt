@@ -1,0 +1,39 @@
+# Snooker Eye - Dependencies
+# Phase 1: Benchmarking, Metrics, and Research Gap Analysis
+
+# Core ML
+torch>=2.0.0
+torchvision>=0.15.0
+ultralytics>=8.0.0
+
+# Computer Vision
+opencv-python>=4.8.0
+numpy>=1.24.0
+Pillow>=9.0.0
+
+# Data Processing
+pandas>=1.5.0
+scikit-learn>=1.2.0
+tqdm>=4.64.0
+
+# Roboflow API
+roboflow>=1.0.0
+requests>=2.28.0
+
+# Tracking
+deep-sort-realtime>=1.3.0
+
+# Evaluation
+matplotlib>=3.6.0
+seaborn>=0.12.0
+
+# Configuration
+pyyaml>=6.0
+python-dotenv>=0.20.0
+
+# Development
+jupyter>=1.0.0
+ipykernel>=6.0.0
+
+# Optional: Physics simulation for synthetic data
+# pooltool>=0.1.0  # Uncomment if using pooltool
