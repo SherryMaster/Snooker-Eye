@@ -128,13 +128,13 @@ Snooker Eye is a computer vision system designed to track real-time snooker game
 ### 8. Research Gap Statement
 **Location:** `docs/PHASE1_RESEARCH.md` (Section 10)
 
-**Gap Statement:** Detection is solved (99.2% mAP@50), but tracking identity preservation remains an open problem. No public snooker dataset has temporal annotations. The key challenge is maintaining consistent ball identities across frames, especially for red ball clusters.
+**Gap Statement:** Detection is solved (99.2% mAP@50), but tracking identity preservation remains an open problem. ByteTrack baseline creates 233 IDs for 22 balls (~10x over-fragmentation). No public snooker dataset has temporal annotations.
 
 **Evidence:**
 1. Detection: 99.2% mAP@50 — minimal room for improvement
-2. Localization: mAP@50-95 at 70.9% — imprecise boxes will cause tracking failures
-3. Red balls: lowest precision (97.2%) — hardest to track in clusters
-4. Dataset: no temporal track ID annotations exist publicly
+2. Tracking: 233 IDs for 22 balls — severe identity fragmentation
+3. Localization: mAP@50-95 at 70.9% — imprecise boxes worsen tracking
+4. Red balls: lowest precision (97.2%) — hardest to track in clusters
 
 ---
 
@@ -189,8 +189,16 @@ Snooker Eye is a computer vision system designed to track real-time snooker game
 **Inference:** 126.9ms/image (~7.8 FPS on CPU)  
 **Training:** ~2.6 hrs on Google Colab GPU
 
-### Tracking Performance
-Not yet implemented — tracking baselines (Deep SORT, ByteTrack) require video data with temporal annotations. This is the identified research gap for Phase 2.
+### Tracking Performance — ByteTrack Baseline (Actual)
+
+| Metric | Value |
+|--------|-------|
+| Unique track IDs | 233 (for ~22 balls) |
+| ID switches per ball | ~10.6 avg |
+| Processing speed | ~4 FPS |
+| Track buffer | 60 frames |
+
+**Observation:** 233 IDs for 22 balls means heavy fragmentation. The tracker cannot maintain consistent identities, confirming the research gap. No appearance features = pure IoU matching fails in clusters.
 
 ---
 

@@ -395,7 +395,30 @@ frame_rate: 30
 
 **Key finding:** Our fine-tuned YOLOv8n achieves 99.2% mAP@50, comparable to the published Roboflow baseline (99.5%). Detection is effectively solved for this dataset. The research gap lies in **tracking**, not detection.
 
-### 8.4 Training Convergence
+### 8.4 Tracking Baseline — ByteTrack (Actual)
+
+**Method:** ByteTrack (IoU-based, no appearance features) + YOLOv8n detections  
+**Video:** video.mp4 (857 frames, 1424x814, 52.9 FPS broadcast footage)  
+**Config:** track_thresh=0.3, match_thresh=0.7, track_buffer=60
+
+| Metric | Value |
+|--------|-------|
+| Frames processed | 857 |
+| Unique track IDs created | 233 |
+| Active tracks (avg) | ~25 |
+| Processing speed | ~4 FPS |
+| Expected ball count | ~22 (21 balls + cue) |
+
+**Key observations:**
+- 233 unique IDs for ~22 balls = **~10.6 ID switches per ball on average**
+- Track fragmentation is high — IDs are frequently reassigned during occlusions
+- No appearance features means pure IoU matching fails when balls are close
+- Clustering of red balls causes most identity losses
+- Tracking speed (4 FPS) is below real-time requirement (30 FPS)
+
+**This confirms the research gap:** Detection is 99.2% accurate, but the tracker cannot maintain consistent identities. A 233:22 ID ratio indicates the tracker creates ~10x more IDs than actual balls.
+
+### 8.5 Training Convergence
 
 The model converges quickly — mAP@50 reaches 98.7% by epoch 3 and stays stable. Key observations:
 - Box loss decreases from 1.54 → 0.82 over 100 epochs
@@ -443,7 +466,7 @@ From the test set evaluation (242 images, 4,217 instances):
 ### 9.4 Limitations of Current Analysis
 
 - Confusion matrix available as image only (no per-class error counts in CSV)
-- No temporal error analysis (tracking not yet implemented)
+- No per-frame temporal error analysis (MOTA/IDF1 require ground truth track annotations)
 - No analysis of errors by table region (center vs. pockets)
 - No analysis of errors by video frame type (static vs. during shot)
 
