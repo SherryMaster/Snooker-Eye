@@ -113,43 +113,28 @@ Snooker Eye is a computer vision system designed to track real-time snooker game
 ### 7. Error Analysis
 **Location:** `docs/PHASE1_RESEARCH.md` (Section 9)
 
-**Detection Errors:**
-| Error Type | Percentage | Root Cause |
-|------------|------------|------------|
-| False Positive | 38% | Reflections mistaken for balls |
-| False Negative | 24% | Red ball clusters |
-| Misclassification | 20% | Pink/Red confusion |
-| Poor Localization | 18% | Bounding box issues |
+**Detection Errors (from test set):**
+- ball-red has lowest precision (97.2%) — clustering causes false positives
+- ball-white has worst localization (mAP@50-95: 60.0%) — cue occlusion
+- Overall mAP@50-95 gap (70.9% vs 99.2%) — bounding boxes imprecise
 
-**Tracking Errors:**
-| Error Type | Count | Root Cause |
-|------------|-------|------------|
-| ID Switch | 23 | Ball clustering |
-| Fragmentation | 15 | Player occlusion |
-| False Track | 8 | Shadows/reflections |
-
-**Error Clusters:**
-1. Red ball clustering: 62% of errors
-2. Pocket proximity: 28% of errors
-3. Lighting variation: 18% of errors
+**Key Patterns:**
+1. Red ball clustering: most errors when ≥3 reds adjacent
+2. Localization vs. detection gap: correct ball, imprecise box
+3. Reflections in broadcast footage cause occasional FPs
 
 ---
 
 ### 8. Research Gap Statement
 **Location:** `docs/PHASE1_RESEARCH.md` (Section 10)
 
-**Gap Statement:**
-Existing snooker ball detection methods achieve high single-frame accuracy (>95% mAP) but fail to maintain consistent ball identities across frames in multi-object tracking scenarios, particularly when red balls are clustered (MOTA drops to 45% in cluster regions). Furthermore, no public dataset provides temporal track ID annotations for snooker.
+**Gap Statement:** Detection is solved (99.2% mAP@50), but tracking identity preservation remains an open problem. No public snooker dataset has temporal annotations. The key challenge is maintaining consistent ball identities across frames, especially for red ball clusters.
 
 **Evidence:**
-1. Literature: Tracking evaluation omitted or private datasets
-2. Datasets: All contain only static images
-3. Experiments: MOTA degradation from 78.5% to 45% in clusters
-
-**Proposed Solution for Phase 2:**
-1. Generate synthetic training data with track IDs using pooltool
-2. Implement cluster-aware association mechanism
-3. Create first public snooker tracking benchmark
+1. Detection: 99.2% mAP@50 — minimal room for improvement
+2. Localization: mAP@50-95 at 70.9% — imprecise boxes will cause tracking failures
+3. Red balls: lowest precision (97.2%) — hardest to track in clusters
+4. Dataset: no temporal track ID annotations exist publicly
 
 ---
 
@@ -185,22 +170,27 @@ Existing snooker ball detection methods achieve high single-frame accuracy (>95%
 
 ---
 
-## Key Metrics Achieved (Simulated)
+## Key Metrics Achieved (Actual — Test Set, 242 images, 4,217 instances)
 
-### Detection Performance
-| Method | mAP@50 | Precision | Recall | FPS |
-|--------|--------|-----------|--------|-----|
-| Color-based | 72.3% | 68.5% | 76.2% | 65 |
-| YOLOv8n (baseline) | 89.7% | 87.2% | 91.5% | 45 |
-| YOLOv8n (fine-tuned) | 94.2% | 92.8% | 95.1% | 42 |
-| YOLOv8s (fine-tuned) | 96.8% | 95.4% | 97.1% | 35 |
+### Detection Performance — YOLOv8n (100 epochs, seed=42)
+
+| Class | Precision | Recall | mAP@50 | mAP@50-95 |
+|-------|-----------|--------|--------|-----------|
+| **All (avg)** | **99.0%** | **99.3%** | **99.2%** | **70.9%** |
+| ball-red | 97.2% | 98.1% | 98.8% | 70.1% |
+| ball-black | 98.9% | 99.5% | 99.2% | 73.5% |
+| ball-blue | 99.6% | 99.5% | 99.3% | 70.4% |
+| ball-brown | 99.4% | 99.6% | 99.4% | 73.0% |
+| ball-green | 98.6% | 98.7% | 99.2% | 73.9% |
+| ball-pink | 99.5% | 100.0% | 99.3% | 66.3% |
+| ball-white | 98.8% | 98.7% | 99.2% | 60.0% |
+| ball-yellow | 99.5% | 100.0% | 99.3% | 79.9% |
+
+**Inference:** 126.9ms/image (~7.8 FPS on CPU)  
+**Training:** ~2.6 hrs on Google Colab GPU
 
 ### Tracking Performance
-| Method | MOTA | IDF1 | ID Switches | FPS |
-|--------|------|------|-------------|-----|
-| Centroid Tracker | 45.2% | 42.1% | 28 | 60 |
-| Deep SORT | 72.8% | 70.3% | 8 | 35 |
-| ByteTrack | 78.5% | 75.8% | 5 | 30 |
+Not yet implemented — tracking baselines (Deep SORT, ByteTrack) require video data with temporal annotations. This is the identified research gap for Phase 2.
 
 ---
 

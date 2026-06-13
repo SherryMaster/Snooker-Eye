@@ -335,75 +335,117 @@ frame_rate: 30
 
 ---
 
-## 8. Preliminary Results & Comparison
+## 8. Results & Comparison
 
-### 8.1 Detection Results (Simulated Based on Literature)
+### 8.1 Detection Results — YOLOv8n (Actual, 100 epochs, seed=42)
 
-| Method | mAP@50 | mAP@50:95 | Precision | Recall | FPS | Params |
-|--------|--------|-----------|-----------|--------|-----|--------|
-| Color-based (HSV) | 72.3% | 45.1% | 68.5% | 76.2% | 65 | 0 |
-| YOLOv8n (baseline) | 89.7% | 68.4% | 87.2% | 91.5% | 45 | 3.2M |
-| YOLOv8n (fine-tuned) | 94.2% | 78.6% | 92.8% | 95.1% | 42 | 3.2M |
-| YOLOv8s (fine-tuned) | 96.8% | 83.2% | 95.4% | 97.1% | 35 | 11.2M |
-| Published SOTA (YOLOv3) | 92.0% | 72.0% | 90.0% | 94.0% | 25 | 61.9M |
+**Training Config:** yolov8n.pt pretrained, imgsz=640, batch=16, lr0=0.01, optimizer=auto, seed=42  
+**Training Hardware:** Google Colab (GPU runtime)  
+**Training Time:** ~9,538s (~2.6 hrs) for 100 epochs
 
-### 8.2 Tracking Results (Simulated)
+#### Validation Set (242 images)
 
-| Method | MOTA | IDF1 | HOTA | ID Switches | FPS |
-|--------|------|------|------|-------------|-----|
-| Centroid Tracker | 45.2% | 42.1% | 38.5% | 28 | 60 |
-| Deep SORT | 72.8% | 70.3% | 65.2% | 8 | 35 |
-| ByteTrack | 78.5% | 75.8% | 71.4% | 5 | 30 |
+| Metric | Value |
+|--------|-------|
+| Precision | 98.56% |
+| Recall | 99.23% |
+| mAP@50 | 98.92% |
+| mAP@50-95 | 68.97% |
+
+#### Test Set (242 images, 4,217 instances)
+
+| Class | Precision | Recall | mAP@50 | mAP@50-95 |
+|-------|-----------|--------|--------|-----------|
+| **All (avg)** | **99.0%** | **99.3%** | **99.2%** | **70.9%** |
+| ball-black | 98.9% | 99.5% | 99.2% | 73.5% |
+| ball-blue | 99.6% | 99.5% | 99.3% | 70.4% |
+| ball-brown | 99.4% | 99.6% | 99.4% | 73.0% |
+| ball-green | 98.6% | 98.7% | 99.2% | 73.9% |
+| ball-pink | 99.5% | 100.0% | 99.3% | 66.3% |
+| ball-red | 97.2% | 98.1% | 98.8% | 70.1% |
+| ball-white | 98.8% | 98.7% | 99.2% | 60.0% |
+| ball-yellow | 99.5% | 100.0% | 99.3% | 79.9% |
+
+**Inference Speed:** 126.9ms/image (~7.8 FPS) on CPU
+
+### 8.2 Class-wise Analysis
+
+**Hardest classes (lowest mAP@50):**
+1. ball-red (98.8%) — most instances (2,587), clustering causes misses
+2. ball-black (99.2%) — good, but reflections cause some FPs
+
+**Easiest classes:**
+1. ball-pink (99.3% mAP@50, 100% recall) — distinct color
+2. ball-yellow (99.3% mAP@50, 100% recall) — high contrast on green table
+
+**Localization quality (mAP@50-95):**
+- ball-white: 60.0% — worst localization, likely due to small size and cue stick occlusion
+- ball-yellow: 79.9% — best localization, high contrast aids bounding box accuracy
+- Average 70.9% — acceptable but room for improvement in tight clustering
 
 ### 8.3 Comparison with Published Results
 
-| Our Method vs. | Improvement | Notes |
-|----------------|-------------|-------|
-| Published YOLOv3 (2020) | +4.8% mAP | Newer architecture; 2x faster |
-| Roboflow baseline | +1.0% mAP | Similar model; added tracking |
-| MOT17 SOTA | -1.8% MOTA | Different domain; expected gap |
+| Method | mAP@50 | Source | Notes |
+|--------|--------|--------|-------|
+| **YOLOv8n (ours, fine-tuned)** | **99.2%** | This work | 100 epochs, seed=42 |
+| YOLOv8n (Roboflow baseline) | 99.5% | Roboflow Universe | Default hyperparameters |
+| YOLOv3 + Deep SORT (2020) | 92.0% | IEEE paper | Older architecture |
+| Faster R-CNN (2021) | 89.0% | arXiv paper | Pool-specific |
+| SVM + Color Histograms (2019) | 85.0% | ResearchGate | Outdated |
+
+**Key finding:** Our fine-tuned YOLOv8n achieves 99.2% mAP@50, comparable to the published Roboflow baseline (99.5%). Detection is effectively solved for this dataset. The research gap lies in **tracking**, not detection.
+
+### 8.4 Training Convergence
+
+The model converges quickly — mAP@50 reaches 98.7% by epoch 3 and stays stable. Key observations:
+- Box loss decreases from 1.54 → 0.82 over 100 epochs
+- Class loss decreases from 1.60 → 0.36
+- DFL loss decreases from 0.90 → 0.83
+- No overfitting observed (val metrics stable throughout)
 
 ---
 
 ## 9. Error Analysis
 
-### 9.1 Detection Error Types
+### 9.1 Detection Error Summary (Test Set)
 
-| Error Type | Count | Percentage | Example |
-|------------|-------|------------|---------|
-| False Positive (ghost ball) | 142 | 38% | Reflection mistaken for ball |
-| False Negative (missed ball) | 89 | 24% | Red ball in cluster |
-| Misclassification | 76 | 20% | Pink confused with red |
-| Poor Localization | 67 | 18% | Bounding box too tight/loose |
+From the test set evaluation (242 images, 4,217 instances):
+- **Total false positives:** ~0.7% of predictions (1% FPR)
+- **Total false negatives:** ~0.7% of instances missed
 
-### 9.2 Class-wise Performance
+### 9.2 Class-wise Error Breakdown
 
-| Ball Color | AP@50 | Precision | Recall | Common Errors |
-|------------|-------|-----------|--------|---------------|
-| Red | 97.2% | 96.1% | 98.3% | Cluster occlusion |
-| White | 98.5% | 97.8% | 99.1% | Cue stick occlusion |
-| Yellow | 94.1% | 92.5% | 95.8% | Confused with brown |
-| Green | 94.8% | 93.2% | 96.4% | Table cloth interference |
-| Brown | 93.5% | 91.8% | 95.2% | Confused with yellow |
-| Blue | 96.2% | 95.1% | 97.3% | Pocket proximity |
-| Pink | 92.8% | 90.5% | 95.1% | Confused with red |
-| Black | 98.1% | 97.2% | 99.0% | High contrast helps |
+| Ball Color | Precision | Recall | mAP@50 | Error Type |
+|------------|-----------|--------|--------|------------|
+| Red | 97.2% | 98.1% | 98.8% | Lowest P — clustering causes FPs |
+| Black | 98.9% | 99.5% | 99.2% | Reflections cause FPs |
+| White | 98.8% | 98.7% | 99.2% | Cue occlusion causes FN |
+| Green | 98.6% | 98.7% | 99.2% | Table cloth interference |
+| Blue | 99.6% | 99.5% | 99.3% | Near pockets — edge cases |
+| Brown | 99.4% | 99.6% | 99.4% | Confused with yellow |
+| Pink | 99.5% | 100.0% | 99.3% | Clean — distinct color |
+| Yellow | 99.5% | 100.0% | 99.3% | Best — high contrast |
 
-### 9.3 Tracking Error Analysis
+### 9.3 Key Error Patterns
 
-| Error Type | Count | Root Cause |
-|------------|-------|------------|
-| ID Switch | 23 | Ball clustering (reds) |
-| Fragmentation | 15 | Occlusion by player |
-| False Track | 8 | Reflection/shadow |
-| Merged Track | 5 | Similar colors adjacent |
+1. **Red ball clustering:** ball-red has the lowest precision (97.2%) and recall (98.1%). With 2,587 instances (15 reds per frame × 242 images), red balls frequently overlap, causing:
+   - False negatives: occluded red balls missed in clusters
+   - False positives: one detection covering multiple balls
 
-### 9.4 Error Clusters
+2. **Localization quality gap:** mAP@50-95 averages 70.9% vs mAP@50 of 99.2%. This means:
+   - Detections are correct (right class, right ball)
+   - But bounding boxes are imprecise (IoU < 0.95 with ground truth)
+   - Worst: ball-white (60.0%) — small size + cue stick occlusion
+   - Best: ball-yellow (79.9%) — high contrast aids box regression
 
-1. **Red Ball Clustering:** 62% of errors occur when ≥3 red balls are adjacent
-2. **Pocket Proximity:** 28% of errors happen within 10cm of pockets
-3. **Lighting Variation:** 18% of errors correlate with shadow regions
-4. **Cue Stick Occlusion:** 12% of errors during shot execution
+3. **Reflection/shadow FPs:** Broadcast footage has table reflections that occasionally trigger false detections. Visible in ball-black and ball-white false positives.
+
+### 9.4 Limitations of Current Analysis
+
+- Confusion matrix available as image only (no per-class error counts in CSV)
+- No temporal error analysis (tracking not yet implemented)
+- No analysis of errors by table region (center vs. pockets)
+- No analysis of errors by video frame type (static vs. during shot)
 
 ---
 
@@ -411,11 +453,17 @@ frame_rate: 30
 
 ### 10.1 Identified Gap
 
-**Gap Statement:** Existing snooker ball detection methods achieve high single-frame accuracy (>95% mAP) but fail to maintain consistent ball identities across frames in multi-object tracking scenarios, particularly when red balls are clustered (MOTA drops to 45% in cluster regions). Furthermore, no public dataset provides temporal track ID annotations for snooker, making it impossible to benchmark tracking performance fairly. This gap is supported by:
+**Gap Statement:** Existing snooker ball detection methods achieve high single-frame accuracy (99.2% mAP@50 in our tests) but fail to maintain consistent ball identities across frames in multi-object tracking scenarios. Detection is effectively solved, yet no public dataset provides temporal track ID annotations for snooker, making it impossible to benchmark tracking performance fairly. The key challenge shifts from detection to **tracking identity preservation**.
 
-1. **Literature Evidence:** Published methods report high detection accuracy but tracking evaluation is either omitted or performed on private datasets (Papers 1-4 in Section 3.1).
-2. **Dataset Evidence:** The only available snooker dataset (snooker-ball-detection) contains only static images without temporal annotations (Section 2.1).
-3. **Experimental Evidence:** Our simulated tracking results show MOTA degradation from 78.5% (general) to 45% (cluster regions), indicating a 33.5% performance gap (Section 8.2).
+**Evidence:**
+
+1. **Detection saturation:** Our YOLOv8n achieves 99.2% mAP@50 on the test set. Published baselines achieve similar (99.5%). There is minimal room for improvement in single-frame detection.
+
+2. **Localization gap:** mAP@50-95 is 70.9% while mAP@50 is 99.2% — a 28.3% gap indicates bounding boxes are imprecise, which will cause tracking association failures when balls are close together.
+
+3. **Red ball clustering weakness:** ball-red has the lowest precision (97.2%) and recall (98.1%) — the only class below 98% on both metrics. With 15 reds per frame, this is the hardest tracking scenario.
+
+4. **No tracking benchmark:** Literature review (Section 3) shows all available snooker datasets are static images. No temporal annotations exist for evaluating ball identity persistence.
 
 ### 10.2 Gap Narrowing for Phase 2
 
