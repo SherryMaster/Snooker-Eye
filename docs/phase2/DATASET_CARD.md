@@ -1,0 +1,25 @@
+# Dataset Card — Snooker Ball Detection (Phase 2 frozen split)
+
+- **Source:** Roboflow Universe — `snooker-acvs8/snooker-ball-detection-rnhxo` (v1), CC BY 4.0
+- **Annotation format:** YOLO text labels (class_id cx cy w h, normalized)
+- **Total images:** 6280
+- **Split (seed 42, frozen before tuning):**
+  - train: 4397 images, 76941 objects
+  - val:   943 images, 16447 objects
+  - test:  940 images, 16430 objects
+- **Empty images retained:** train=4, val=1, test=0
+- **Class imbalance ratio (max/min in train):** 12.45
+- **Per-class object counts (train):**
+  - ball-black: 3806
+  - ball-blue: 4261
+  - ball-brown: 4339
+  - ball-green: 4281
+  - ball-pink: 4166
+  - ball-red: 47378
+  - ball-white: 4348
+  - ball-yellow: 4362
+- **Blur (Laplacian variance, train):** mean = 1087.6797774964077
+- **Object size buckets (train, COCO):** small=76867, medium=50, large=24
+- **Near-duplicate groups locked into one split:** 0
+- **Dataset SHA-256 fingerprint:** `b9f0930cbf5799445c71f9dd9c24ec10a3536a48690143e00ebad1600a7faec3`
+- **Privacy/ethics:** broadcast TV footage; no faces/license plates are the target; dataset used under CC BY 4.0 with attribution.
