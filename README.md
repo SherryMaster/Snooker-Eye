@@ -31,6 +31,37 @@ Snooker Eye is a computer vision system that tracks real-time snooker gameplay a
 - [Dataset Documentation](data/DATASETS.md)
 - [Literature Matrix](docs/LITERATURE_MATRIX.md)
 
+## Phase 2: YOLOv8 Implementation, Evaluation, and Comparison
+
+**Spec:** [`docs/superpowers/specs/2026-07-03-phase2-yolov8-implementation-design.md`](docs/superpowers/specs/2026-07-03-phase2-yolov8-implementation-design.md)
+**Plan:** [`docs/superpowers/plans/2026-07-03-phase2-yolov8-implementation.md`](docs/superpowers/plans/2026-07-03-phase2-yolov8-implementation.md)
+
+### Quick start
+
+```bash
+# Local pre-training stages (freeze split, audit, QA)
+bash run_phase2.sh
+
+# Colab: train E0, E1, E2 using notebooks/phase2_train_E*.ipynb, copy weights back, then:
+bash run_phase2.sh --posttrain
+
+# Colab: benchmark (native vs ONNX) after pulling weights
+SNE=colab python src/phase2/07_benchmark.py --run E0  # pick best run
+
+# Manual tracking annotation step (one-time):
+#   1. Place clip at data/phase2_video_test/clip.mp4
+#   2. Annotate in CVAT, export to cvat_export.json
+#   3. python src/phase2/label_video_gt.py
+# Then run stage 06 (already invoked by --posttrain).
+```
+
+### Phase 2 docs (`docs/phase2/`)
+- `MODEL_SELECTION_NOTE.md` — YOLOv8 vs YOLO-NAS selection (43 vs 33).
+- `DATASET_CARD.md` — auto-generated dataset card.
+- `EXPERIMENT_LOG.md` — E0–E3 experiment table.
+- `COMPARISON_TABLE.md` — Phase 1 vs Phase 2 metric table.
+- `AI_USE_DISCLOSURE.md` — AI tools + manual verification checklist.
+
 ## Project Structure
 
 ```
