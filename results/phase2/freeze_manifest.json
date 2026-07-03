@@ -1,0 +1,59 @@
+{
+  "source": "/home/sherry/Documents/UCP/Sem 6/CV/Project/data/raw/snooker_ball_detection",
+  "frozen_root": "data/raw/snooker_ball_detection_phase2",
+  "split_seed": 42,
+  "ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "splits": {
+    "train": {
+      "images": 4397,
+      "frac": 0.7002
+    },
+    "val": {
+      "images": 943,
+      "frac": 0.1502
+    },
+    "test": {
+      "images": 940,
+      "frac": 0.1497
+    }
+  },
+  "per_split_class_counts": {
+    "train": {
+      "ball-black": 0,
+      "ball-blue": 0,
+      "ball-brown": 0,
+      "ball-green": 0,
+      "ball-pink": 0,
+      "ball-red": 0,
+      "ball-white": 0,
+      "ball-yellow": 0
+    },
+    "val": {
+      "ball-black": 0,
+      "ball-blue": 0,
+      "ball-brown": 0,
+      "ball-green": 0,
+      "ball-pink": 0,
+      "ball-red": 0,
+      "ball-white": 0,
+      "ball-yellow": 0
+    },
+    "test": {
+      "ball-black": 0,
+      "ball-blue": 0,
+      "ball-brown": 0,
+      "ball-green": 0,
+      "ball-pink": 0,
+      "ball-red": 0,
+      "ball-white": 0,
+      "ball-yellow": 0
+    }
+  },
+  "near_duplicate_groups": 0,
+  "dataset_sha256": "b9f0930cbf5799445c71f9dd9c24ec10a3536a48690143e00ebad1600a7faec3",
+  "total_images": 6280
+}

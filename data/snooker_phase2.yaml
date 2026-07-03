@@ -1,0 +1,14 @@
+path: data/raw/snooker_ball_detection_phase2
+train: train/images
+val: val/images
+test: test/images
+nc: 8
+names:
+- ball-black
+- ball-blue
+- ball-brown
+- ball-green
+- ball-pink
+- ball-red
+- ball-white
+- ball-yellow
