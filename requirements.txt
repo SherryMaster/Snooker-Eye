@@ -37,3 +37,7 @@ ipykernel>=6.0.0
 
 # Optional: Physics simulation for synthetic data
 # pooltool>=0.1.0  # Uncomment if using pooltool
+
+# Phase 2 additions
+motmetrics>=1.2.0
+imagehash>=4.3.0

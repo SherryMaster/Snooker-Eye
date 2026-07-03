@@ -51,7 +51,7 @@ runs/
 *.onnx
 
 # Results
-results/
+results/*
 *.mp4
 *.avi
 
@@ -70,3 +70,12 @@ Thumbs.db
 tmp/
 temp/
 *.tmp
+
+# Phase 2: un-ignore small artifacts for git tracking
+!results/phase2/
+!results/phase2/**
+!results/phase2/.markers/
+!data/snooker_phase2.yaml
+# keep large media ignored
+results/phase2/**/*.avi
+results/phase2/**/*.mp4
