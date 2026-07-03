@@ -1,0 +1,68 @@
+{
+  "splits": {
+    "train": {
+      "split": "train",
+      "images": 4397,
+      "labels": 4397,
+      "error_counts": {
+        "missing_label": 0,
+        "invalid_class_id": 0,
+        "negative_or_zero_area": 0,
+        "out_of_bounds": 0,
+        "orphan_label": 0,
+        "orphan_image": 0
+      },
+      "offending_files": {
+        "missing_label": [],
+        "invalid_class_id": [],
+        "negative_or_zero_area": [],
+        "out_of_bounds": [],
+        "orphan_label": [],
+        "orphan_image": []
+      }
+    },
+    "val": {
+      "split": "val",
+      "images": 943,
+      "labels": 943,
+      "error_counts": {
+        "missing_label": 0,
+        "invalid_class_id": 0,
+        "negative_or_zero_area": 0,
+        "out_of_bounds": 0,
+        "orphan_label": 0,
+        "orphan_image": 0
+      },
+      "offending_files": {
+        "missing_label": [],
+        "invalid_class_id": [],
+        "negative_or_zero_area": [],
+        "out_of_bounds": [],
+        "orphan_label": [],
+        "orphan_image": []
+      }
+    },
+    "test": {
+      "split": "test",
+      "images": 940,
+      "labels": 940,
+      "error_counts": {
+        "missing_label": 0,
+        "invalid_class_id": 0,
+        "negative_or_zero_area": 0,
+        "out_of_bounds": 0,
+        "orphan_label": 0,
+        "orphan_image": 0
+      },
+      "offending_files": {
+        "missing_label": [],
+        "invalid_class_id": [],
+        "negative_or_zero_area": [],
+        "out_of_bounds": [],
+        "orphan_label": [],
+        "orphan_image": []
+      }
+    }
+  },
+  "visual_audit_count": 628
+}
