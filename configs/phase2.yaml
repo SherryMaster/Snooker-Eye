@@ -1,0 +1,105 @@
+project:
+  name: "Snooker Eye — Phase 2"
+  phase: 2
+
+compute:
+  train_env: colab
+  eval_env: local
+  benchmark_hardware: "Google Colab T4 (16GB)"
+
+dataset:
+  source_yaml: data/snooker.yaml
+  frozen_root: data/raw/snooker_ball_detection_phase2
+  phase2_yaml: data/snooker_phase2.yaml
+  split:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+    seed: 42
+  classes: [ball-black, ball-blue, ball-brown, ball-green, ball-pink, ball-red, ball-white, ball-yellow]
+  duplicate_hash_threshold: 5
+
+experiments:
+  E0:
+    model: yolov8n.pt
+    epochs: 100
+    imgsz: 640
+    batch: 16
+    seed: 42
+    pretrained: true
+    augmentation: default
+  E1:
+    model: yolov8n.pt
+    epochs: 100
+    imgsz: 640
+    batch: 16
+    seed: 42
+    pretrained: true
+    augmentation:
+      mosaic: 0.0
+      hsv_h: 0.02
+      hsv_s: 0.7
+      hsv_v: 0.5
+      degrees: 10
+      translate: 0.2
+      scale: 0.5
+    sampler: weighted
+  E2:
+    model: yolov8s.pt
+    epochs: 100
+    imgsz: 640
+    batch: 16
+    seed: 42
+    pretrained: true
+    augmentation: default
+
+selection_rule:
+  detector_metric: mAP50-95
+  tiebreak: F1
+  chosen_run_for_tracking: null
+  chosen_run_for_benchmark: null
+
+tracking:
+  video_clip: data/phase2_video_test/clip.mp4
+  ground_truth: data/phase2_video_test/gt.json
+  trackers: [deepsort_reid, bytetrack]
+  conf_values: [0.25, 0.5, 0.7]
+  match_thresh_values: [0.5, 0.7, 0.9]
+  deepsort:
+    max_age: 30
+    n_init: 3
+    max_cosine_distance: 0.2
+    nn_budget: 100
+  bytetrack:
+    track_buffer: 60
+    frame_rate: 30
+
+benchmark:
+  warmup_iters: 100
+  timed_iters: 200
+  export_format: onnx
+  consistency_iou_min: 0.95
+  n_consistency_images: 10
+
+phase1_baseline_metrics:
+  mAP50: 0.992
+  mAP50_95: 0.709
+  precision: 0.990
+  recall: 0.993
+  F1: null
+  latency_ms_per_image: 126.9
+  FPS: 7.8
+  tracking_unique_ids: 233
+  tracking_true_balls: 22
+
+software:
+  python_local: "3.10.12"
+  pytorch_local: "2.1.0"
+  ultralytics_local: "8.0.196"
+  opencv_local: "4.8.1"
+  cuda_local: "12.1"
+
+logging:
+  results_dir: results/phase2
+  markers_dir: results/phase2/.markers
+  plots_dir: results/phase2/plots
