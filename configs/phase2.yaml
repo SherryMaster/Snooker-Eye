@@ -43,7 +43,6 @@ experiments:
       degrees: 10
       translate: 0.2
       scale: 0.5
-    sampler: weighted
   E2:
     model: yolov8s.pt
     epochs: 100

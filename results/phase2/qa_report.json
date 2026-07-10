@@ -2,8 +2,8 @@
   "splits": {
     "train": {
       "split": "train",
-      "images": 4397,
-      "labels": 4397,
+      "images": 4686,
+      "labels": 4686,
       "error_counts": {
         "missing_label": 0,
         "invalid_class_id": 0,
@@ -23,8 +23,8 @@
     },
     "val": {
       "split": "val",
-      "images": 943,
-      "labels": 943,
+      "images": 798,
+      "labels": 798,
       "error_counts": {
         "missing_label": 0,
         "invalid_class_id": 0,
@@ -44,8 +44,8 @@
     },
     "test": {
       "split": "test",
-      "images": 940,
-      "labels": 940,
+      "images": 796,
+      "labels": 796,
       "error_counts": {
         "missing_label": 0,
         "invalid_class_id": 0,

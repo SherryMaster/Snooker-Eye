@@ -14,11 +14,11 @@ import numpy as np
 def plot_loss_curves(paths, run_names):
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     for r in run_names:
-        csv = paths.results / r / "results.csv"
-        if not csv.exists():
+        csv_path = paths.results / r / "results.csv"
+        if not csv_path.exists():
             continue
-        import csv
-        rows = list(csv.DictReader(open(csv)))
+        import csv as _csv
+        rows = list(_csv.DictReader(open(csv_path)))
         x = list(range(len(rows)))
         train_loss = [float(row.get("train/box_loss", 0)) for row in rows]
         val_loss = [float(row.get("val/box_loss", 0)) for row in rows]
@@ -38,11 +38,11 @@ def plot_loss_curves(paths, run_names):
 def plot_val_metrics(paths, run_names):
     fig, ax = plt.subplots(figsize=(8, 4.5))
     for r in run_names:
-        csv = paths.results / r / "results.csv"
-        if not csv.exists():
+        csv_path = paths.results / r / "results.csv"
+        if not csv_path.exists():
             continue
-        import csv
-        rows = list(csv.DictReader(open(csv)))
+        import csv as _csv
+        rows = list(_csv.DictReader(open(csv_path)))
         x = list(range(len(rows)))
         m50 = [float(row.get("metrics/mAP50(B)", row.get("metrics/mAP50", 0))) for row in rows]
         m5095 = [float(row.get("metrics/mAP50-95(B)", row.get("metrics/mAP50-95", 0))) for row in rows]
@@ -72,11 +72,11 @@ def plot_per_class_ap(paths, run_names, classes):
     width = 0.35
     plotted = []
     for r in run_names:
-        csv = paths.results / r / "per_class.csv"
-        if not csv.exists():
+        csv_path = paths.results / r / "per_class.csv"
+        if not csv_path.exists():
             continue
-        import csv
-        rows = list(csv.DictReader(open(csv)))
+        import csv as _csv
+        rows = list(_csv.DictReader(open(csv_path)))
         aps = [float(row.get("mAP50", 0)) for row in rows]
         if aps:
             ax.bar(x + 0.2 * len(plotted), aps, width, label=r)
@@ -135,7 +135,7 @@ def plot_phase1_vs_phase2(paths, cfg, best_run):
 
     labels = ["Precision", "Recall", "F1", "mAP50", "mAP50-95", "FPS"]
     p1v = [p1["precision"], p1["recall"], p1_f1, p1["mAP50"], p1["mAP50_95"], p1["FPS"]]
-    p2v = [p2.get("precision"), p2.get("recall"), p2.get("F1", p1_f1), p2.get("mAP50"), p2.get("mAP50_95"), p2_fps]
+    p2v = [p2.get("precision", 0) or 0, p2.get("recall", 0) or 0, p2.get("F1", p1_f1) or p1_f1, p2.get("mAP50", 0) or 0, p2.get("mAP50-95", 0) or 0, p2_fps or 0]
     x = np.arange(len(labels))
     w = 0.4
     fig, ax = plt.subplots(figsize=(10, 4.5))

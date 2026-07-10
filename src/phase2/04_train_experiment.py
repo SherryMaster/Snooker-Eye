@@ -44,6 +44,7 @@ def main():
     common.assert_env("colab")
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", required=True, choices=["E0", "E1", "E2", "E3"])
+    parser.add_argument("--resume", action="store_true", help="Resume training from last.pt checkpoint")
     args = parser.parse_args()
 
     cfg = common.load_config()
@@ -54,26 +55,36 @@ def main():
 
     from ultralytics import YOLO
 
-    weights = run_cfg["model"]
-    model = YOLO(weights)
-
-    train_kwargs = dict(
-        data=str(common.PROJECT_ROOT / cfg["dataset"]["phase2_yaml"]),
-        epochs=run_cfg["epochs"],
-        imgsz=run_cfg["imgsz"],
-        batch=run_cfg["batch"],
-        seed=run_cfg["seed"],
-        project=str(paths.runs_detect),
-        name=rid,
-        pretrained=run_cfg.get("pretrained", True),
-    )
-    aug = run_cfg.get("augmentation")
-    if isinstance(aug, dict):
-        for k, v in aug.items():
-            train_kwargs[k] = v
-    sampler = run_cfg.get("sampler")
-    if sampler:
-        train_kwargs["sampler"] = sampler
+    # KEY FIX: If resuming, load model FROM last.pt (not from pretrained)
+    # This is the ONLY way Ultralytics resume=True works
+    last_pt = paths.runs_detect / rid / "weights" / "last.pt"
+    if args.resume and last_pt.exists():
+        print(f"Resuming from checkpoint: {last_pt}")
+        model = YOLO(str(last_pt))
+        train_kwargs = dict(
+            data=str(common.PROJECT_ROOT / cfg["dataset"]["phase2_yaml"]),
+            resume=True,
+        )
+    else:
+        if args.resume:
+            print("WARNING: --resume passed but no last.pt found. Starting fresh.")
+        weights = run_cfg["model"]
+        model = YOLO(weights)
+        train_kwargs = dict(
+            data=str(common.PROJECT_ROOT / cfg["dataset"]["phase2_yaml"]),
+            epochs=run_cfg["epochs"],
+            imgsz=run_cfg["imgsz"],
+            batch=run_cfg["batch"],
+            seed=run_cfg["seed"],
+            project=str(paths.runs_detect),
+            name=rid,
+            pretrained=run_cfg.get("pretrained", True),
+            exist_ok=True,
+        )
+        aug = run_cfg.get("augmentation")
+        if isinstance(aug, dict):
+            for k, v in aug.items():
+                train_kwargs[k] = v
 
     print(f"Training {rid} with: {train_kwargs}")
     model.train(**train_kwargs)

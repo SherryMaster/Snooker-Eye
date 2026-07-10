@@ -4,22 +4,22 @@
 - **Annotation format:** YOLO text labels (class_id cx cy w h, normalized)
 - **Total images:** 6280
 - **Split (seed 42, frozen before tuning):**
-  - train: 4397 images, 76941 objects
-  - val:   943 images, 16447 objects
-  - test:  940 images, 16430 objects
+  - train: 4686 images, 82223 objects
+  - val:   798 images, 13826 objects
+  - test:  796 images, 13769 objects
 - **Empty images retained:** train=4, val=1, test=0
-- **Class imbalance ratio (max/min in train):** 12.45
+- **Class imbalance ratio (max/min in train):** 12.46
 - **Per-class object counts (train):**
-  - ball-black: 3806
-  - ball-blue: 4261
-  - ball-brown: 4339
-  - ball-green: 4281
-  - ball-pink: 4166
-  - ball-red: 47378
-  - ball-white: 4348
-  - ball-yellow: 4362
-- **Blur (Laplacian variance, train):** mean = 1087.6797774964077
-- **Object size buckets (train, COCO):** small=76867, medium=50, large=24
-- **Near-duplicate groups locked into one split:** 0
+  - ball-black: 4068
+  - ball-blue: 4562
+  - ball-brown: 4626
+  - ball-green: 4564
+  - ball-pink: 4443
+  - ball-red: 50671
+  - ball-white: 4633
+  - ball-yellow: 4656
+- **Blur (Laplacian variance, train):** mean = None
+- **Object size buckets (train, COCO):** small=82157, medium=38, large=28
+- **Near-duplicate groups locked into one split:** 348
 - **Dataset SHA-256 fingerprint:** `b9f0930cbf5799445c71f9dd9c24ec10a3536a48690143e00ebad1600a7faec3`
 - **Privacy/ethics:** broadcast TV footage; no faces/license plates are the target; dataset used under CC BY 4.0 with attribution.

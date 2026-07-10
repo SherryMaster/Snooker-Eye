@@ -79,3 +79,4 @@ temp/
 # keep large media ignored
 results/phase2/**/*.avi
 results/phase2/**/*.mp4
+results/phase2/visual_audit/

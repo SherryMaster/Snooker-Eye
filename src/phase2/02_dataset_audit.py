@@ -1,5 +1,4 @@
 """Stage 02: dataset audit — counts, sizes, blur, class/size distributions + 3 plots + DATASET_CARD.md."""
-import argparse
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -70,7 +69,6 @@ def audit_split(split_root, split_name, classes):
         "blur_mean": None,
         "blur_values": [],
     }
-    sizes = []
     boxes_areas = []
     class_id_counter = Counter()
 

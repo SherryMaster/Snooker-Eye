@@ -9,51 +9,51 @@
   },
   "splits": {
     "train": {
-      "images": 4397,
-      "frac": 0.7002
+      "images": 4686,
+      "frac": 0.7462
     },
     "val": {
-      "images": 943,
-      "frac": 0.1502
+      "images": 798,
+      "frac": 0.1271
     },
     "test": {
-      "images": 940,
-      "frac": 0.1497
+      "images": 796,
+      "frac": 0.1268
     }
   },
   "per_split_class_counts": {
     "train": {
       "ball-black": 0,
-      "ball-blue": 0,
-      "ball-brown": 0,
-      "ball-green": 0,
-      "ball-pink": 0,
-      "ball-red": 0,
-      "ball-white": 0,
-      "ball-yellow": 0
+      "ball-blue": 121,
+      "ball-brown": 654,
+      "ball-green": 937,
+      "ball-pink": 56,
+      "ball-red": 127,
+      "ball-white": 219,
+      "ball-yellow": 2568
     },
     "val": {
       "ball-black": 0,
-      "ball-blue": 0,
-      "ball-brown": 0,
-      "ball-green": 0,
-      "ball-pink": 0,
-      "ball-red": 0,
-      "ball-white": 0,
-      "ball-yellow": 0
+      "ball-blue": 20,
+      "ball-brown": 115,
+      "ball-green": 159,
+      "ball-pink": 8,
+      "ball-red": 23,
+      "ball-white": 36,
+      "ball-yellow": 436
     },
     "test": {
       "ball-black": 0,
-      "ball-blue": 0,
-      "ball-brown": 0,
-      "ball-green": 0,
-      "ball-pink": 0,
-      "ball-red": 0,
-      "ball-white": 0,
-      "ball-yellow": 0
+      "ball-blue": 19,
+      "ball-brown": 116,
+      "ball-green": 159,
+      "ball-pink": 7,
+      "ball-red": 24,
+      "ball-white": 36,
+      "ball-yellow": 435
     }
   },
-  "near_duplicate_groups": 0,
+  "near_duplicate_groups": 348,
   "dataset_sha256": "b9f0930cbf5799445c71f9dd9c24ec10a3536a48690143e00ebad1600a7faec3",
   "total_images": 6280
 }

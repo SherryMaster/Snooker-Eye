@@ -1,0 +1,26 @@
+{
+  "run_id": "phase2_E0",
+  "warmup_iters": 100,
+  "timed_iters": 200,
+  "hardware": "Google Colab T4 (16GB)",
+  "gpu": "Tesla T4",
+  "cuda": "12.8",
+  "python": "3.12.13",
+  "native": {
+    "latency_ms_mean": 7.314672310002095,
+    "latency_ms_p50": 7.055974500019602,
+    "latency_ms_p95": 8.542933599957792,
+    "fps": 136.71152412837392,
+    "n_iters": 200
+  },
+  "onnx": {
+    "latency_ms_mean": 101.61573244500147,
+    "latency_ms_p50": 93.1522404999896,
+    "latency_ms_p95": 140.8287838499916,
+    "fps": 9.840995837344776,
+    "n_iters": 200
+  },
+  "native_model_size_bytes": 6251178,
+  "onnx_model_size_bytes": 12270830,
+  "consistency_iou": 0.9999995231628418
+}

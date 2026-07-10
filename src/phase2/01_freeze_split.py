@@ -169,13 +169,15 @@ def main():
     copy_split(pairs, splits, frozen_root)
 
     classes = cfg["dataset"]["classes"]
+    class_id_to_name = {str(i): name for i, name in enumerate(classes)}
     per_split_class_counts = {s: {c: 0 for c in classes} for s in ("train", "val", "test")}
     total = len(pairs)
     per_split = {}
     for sname, idxs in splits.items():
         per_split[sname] = {"images": len(idxs), "frac": round(len(idxs) / total, 4)}
         for i in idxs:
-            cls_name = pairs[i][2]
+            raw_cls = pairs[i][2]
+            cls_name = class_id_to_name.get(raw_cls, raw_cls)
             if cls_name in per_split_class_counts[sname]:
                 per_split_class_counts[sname][cls_name] += 1
 

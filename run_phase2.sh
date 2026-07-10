@@ -10,10 +10,22 @@ export SNE="${SNE:-local}"
 echo "[run_phase2] SNE=$SNE"
 
 PY="${PYTHON:-python}"
+SKIP="${1:-}"
 
-$PY src/phase2/01_freeze_split.py
-$PY src/phase2/02_dataset_audit.py
-$PY src/phase2/03_annotation_qa.py
+_run() {
+  local stage="$1"
+  shift
+  if [[ -f "results/phase2/.markers/${stage}.done" ]]; then
+    echo "[run_phase2] SKIP ${stage} (already done)"
+    return 0
+  fi
+  $PY "$@"
+}
+
+# Stages 01-03 (local preprocessing)
+_run 01_freeze_split src/phase2/01_freeze_split.py --force
+_run 02_dataset_audit src/phase2/02_dataset_audit.py
+_run 03_annotation_qa src/phase2/03_annotation_qa.py
 
 cat <<'EOF'
 
@@ -25,15 +37,15 @@ Now switch to Colab:
   4. Re-run this script with the --posttrain flag.
 EOF
 
-if [[ "${1:-}" == "--posttrain" ]]; then
+if [[ "${SKIP}" == "--posttrain" ]]; then
   echo "[run_phase2] --posttrain: running stages 05, 06, 08, 09 locally"
   for r in E0 E1 E2; do
-    $PY src/phase2/05_eval_lock.py --run "$r"
+    _run "eval_$r" src/phase2/05_eval_lock.py --run "$r"
   done
   BEST=$($PY -c "import yaml; c=yaml.safe_load(open('configs/phase2.yaml')); print((c['selection_rule'].get('chosen_run_for_tracking') or 'E0').replace('phase2_',''))")
   echo "[run_phase2] chosen detector run: $BEST"
-  $PY src/phase2/06_track_eval.py --run "$BEST"
-  $PY src/phase2/08_make_plots.py
-  $PY src/phase2/09_experiment_log.py
+  _run "06_track_eval_${BEST}" src/phase2/06_track_eval.py --run "$BEST"
+  _run 08_make_plots src/phase2/08_make_plots.py
+  _run 09_experiment_log src/phase2/09_experiment_log.py
   echo "[run_phase2] Done. Inspect results/phase2/ and docs/phase2/."
 fi
